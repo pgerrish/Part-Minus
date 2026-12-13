@@ -1,0 +1,42 @@
+<dialog id="tune"><div class="dialogBody">
+<button id="tuneClose" class="link" aria-label="Close comparison"><span data-icon="close"></span></button>
+<h2>Compare passes</h2>
+<p id="compareText">Choose a recording and score first.</p>
+<button id="testPasses" class="outline wide">Test all five locally</button>
+<div id="testStatus" role="status" hidden></div>
+<div id="measurements" hidden>
+<table><caption>Reduction in the selected passage, in dB</caption><thead><tr><th>Passes</th><th>Selected</th><th>Others</th><th>Shared</th></tr></thead><tbody id="passRows"></tbody></table>
+<p class="small">Higher is better for the selected part. Lower is better for the other players. Shared peaks may include both. These are estimates from the recording.</p>
+<p class="small" id="counts"></p>
+</div>
+<div class="assist">
+<h3>ChatGPT recommendation <span class="optional">Optional</span></h3>
+<p class="small">Get help choosing a pass count. Only the numbers from this comparison and your preference are sent for a recommendation. Your files stay on this device.</p>
+<div id="downloadBox" hidden>
+<p class="small">ChatGPT plan access requires the local Mac edition. Unzip it, open <b>Start-Part-Minus.command</b> and choose <b>Continue with ChatGPT</b>. Requires Node.js 18 or later.</p>
+<a class="outline wide" id="macDownload" href="Part-Minus-Mac.zip" download="Part-Minus-Mac.zip"><span data-icon="download"></span>Download Mac edition</a>
+</div>
+<div id="localBox" hidden>
+<label id="accountLabel" hidden>ChatGPT account<select id="profile"></select></label>
+<p class="small" id="usageHint">Recommendations count toward your eligible ChatGPT plan or credits. Running the filters uses no credits.</p>
+<button id="signIn" class="wide dark">Continue with ChatGPT</button>
+<button id="abandon" hidden class="outline wide">Cancel sign-in</button>
+<div id="accountTools" hidden>
+<div class="between"><span id="accountState">Using ChatGPT plan</span><a href="https://chatgpt.com/settings/usage" rel="noopener noreferrer" target="_blank">Manage usage</a></div>
+<div id="modelOptions">
+<label>Model<select id="model"></select></label>
+<label>What matters most<select id="priority"><option value="balance">Balance both goals</option><option value="reduce">Reduce my part as much as possible</option><option value="preserve">Preserve the other players</option></select></label>
+<button class="wide primary" disabled id="recommend">Send measurements to ChatGPT</button>
+</div>
+<button class="link" id="signOut">Sign out</button>
+</div>
+<p class="small" role="status" id="adviceStatus"></p>
+<a id="manage" class="wide primary" href="https://chatgpt.com/settings/usage" rel="noopener noreferrer" target="_blank" hidden>Manage usage</a>
+<div id="choice" hidden><p id="reason"></p><button id="usePass" class="outline wide"></button></div>
+</div>
+</div>
+</div></dialog>
+<dialog id="welcome"><div class="dialogBody"><h2>Using your ChatGPT plan</h2>
+<p>Each recommendation uses your ChatGPT allowance or credits. You control when to send measurements. Audio processing stays on your Mac.</p>
+<a class="wide outline" href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">Manage usage</a>
+<button id="gotIt" class="primary wide">Got it</button></div></dialog>

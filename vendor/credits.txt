@@ -1,0 +1,18 @@
+Part Minus runs locally with the following components.
+
+MP3 decoder
+mpg123-decoder 1.0.3, copyright 2021–2025 Ethan Halsall. MIT license.
+https://github.com/eshaz/wasm-audio-decoders
+Includes mpg123, copyright the mpg123 project and contributors, LGPL 2.1.
+Source and build instructions at https://www.mpg123.de/download.shtml and https://github.com/eshaz/wasm-audio-decoders/tree/main/src/mpg123-decoder
+
+MP3 encoder
+wasm-media-encoders 0.7.0, copyright 2020–2024 arseneyr. MIT license.
+https://github.com/arseneyr/wasm-media-encoders
+Includes LAME, copyright The LAME Project and contributors, LGPL.
+Source and build instructions at https://lame.sourceforge.io/ and https://github.com/arseneyr/wasm-media-encoders
+
+The two audio libraries are bundled as replaceable modules. Rebuild after substituting a compatible release in vendor/. The MIT permission text below applies to both MIT wrappers, with their respective copyrights above.
+
+The sample quartet is a computer performance of an original exercise rendered using FluidSynth and TimGM6mb. User exports use only the supplied audio.
+

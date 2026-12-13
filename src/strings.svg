@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="art" viewBox="0 0 600 230" fill="none" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="wavewash"><stop stop-color="#85a6ff" stop-opacity="0"/><stop offset=".33" stop-color="#7596ff"/><stop offset="1" stop-color="#a8bcff"/></linearGradient>
+ <linearGradient id="wood" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#b24638"/><stop offset=".31" stop-color="#ec7551"/><stop offset=".65" stop-color="#ffad6b"/><stop offset="1" stop-color="#ffcf8f"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#ed7951"/><stop offset=".65" stop-color="#ffca85"/><stop offset="1" stop-color="#fff0b5"/></linearGradient>
+ <pattern id="grain" width="4" height="3" patternUnits="userSpaceOnUse"><path d="M.3 0v3" stroke="#914433" stroke-width=".48" opacity=".3"/></pattern>
+ <path id="body" d="M0 -132 C-43 -132 -68 -114 -67 -80 C-67 -65 -58 -53 -62 -45 L-68 -36 Q-54 -44 -44 -32 C-32 -18 -34 10 -43 24 Q-51 38 -68 31 Q-56 43 -68 55 C-104 112 -72 161 0 161 C72 161 104 112 68 55 Q56 43 68 31 Q51 38 43 24 C34 10 32 -18 44 -32 Q54 -44 68 -36 L62 -45 C58 -53 67 -65 67 -80 C68 -114 43 -132 0 -132Z"/>
+ <g id="hole" fill="#1b1e3b">
+   <circle cx="23" cy="-9" r="3.7"/><path d="M20 -11 C33 -20 26 12 31 30 C33 38 39 36 38 31 C43 40 26 45 26 24 C24 5 30 -14 20 -11Z"/>
+   <circle cx="37" cy="31" r="4.3"/><path d="M20 11L28 10L34 13L28 13Z"/>
+ </g>
+</defs>
+<g stroke="url(#wavewash)" stroke-width=".88" opacity=".65">%%WAVES%%</g>
+<g transform="translate(340 124) rotate(53) scale(1.10)">
+ <use href="#body" fill="#0b1539" transform="translate(12 10)"/>
+ <use href="#body" fill="#7c3540" stroke="#ffb477" stroke-width="1" transform="translate(5 4)"/>
+ <use href="#body" fill="url(#wood)" stroke="url(#edge)" stroke-width="2.5"/>
+ <use href="#body" fill="url(#grain)"/>
+ <path d="M0 -131 C-32 -135 -67 -112 -66 -82 C-67 -65 -58 -52 -62 -45 L-67 -37 Q-56 -44 -44 -32 C-32 -18 -34 10 -43 24 Q-51 38 -68 31 Q-56 43 -68 55 C-104 112 -72 161 0 161Z" fill="#9f302f" opacity=".13"/>
+ <use href="#body" transform="scale(.948 .974)" stroke="#803933" stroke-width="1.25"/>
+ <use href="#body" transform="scale(.927 .96)" stroke="#ffdb97" stroke-width=".7"/>
+ <path d="M-14 -118L-9.8 -270H10L14 -118Z" fill="#d06c41" stroke="#ffcc84" stroke-width="1"/>
+ <path d="M-16 -16L-9.3 -292H9.3L16 -16Z" fill="#121d3f" stroke="#1c1930"/>
+ <path d="M-13 -17L-8 -277H-3L-5 -17Z" fill="#303962"/>
+ <path d="M-16 -17Q0 -19 16 -17" stroke="#f3a664" stroke-width="1.1"/>
+ <use href="#hole"/><use href="#hole" transform="scale(-1 1)"/>
+ <path d="M-20 15L-18 8Q0 4 18 8L20 15Z" fill="#ffdda3" stroke="#a85240" stroke-width=".7"/>
+ <path d="M-20 15H20" stroke="#853931" stroke-width="1.2"/>
+ <path d="M-15 63Q0 60 15 63 C12 88 4 95 5 140 V152H-5V140C-4 95 -12 88 -15 63Z" fill="#15203e"/>
+ <path d="M-13 67Q0 65 13 67" stroke="#efa866" stroke-width="2"/>
+ <path d="M-11.6 75L-10 8L-6 -282M-3.9 75L-3.3 8L-2 -282M3.8 75L3.4 8L2 -282M11.6 75L10 8L6 -282" stroke="#fff0c8" stroke-width=".88"/>
+ <g fill="#f0b06d"><circle cx="-11" cy="75" r="1.7"/><circle cx="-3.7" cy="75" r="1.7"/><circle cx="3.7" cy="75" r="1.7"/><circle cx="11" cy="75" r="1.7"/></g>
+ <path d="M-74 118C-88 82 -48 93 -32 116 C-22 130 -4 126 10 142 C21 160 3 169 -25 164 Q-63 157 -74 118Z" fill="#111e41" stroke="#473349" stroke-width="1"/>
+ <path d="M-69 118C-84 86 -54 99 -38 117" stroke="#57638a" stroke-width="1.5"/>
+</g>
+</svg>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part Minus · String practice tracks</title>
+<meta name="description" content="Use your MusicXML score to reduce a single part in a string trio or quartet MP3. Audio processing happens on this device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233149d4'/%3E%3Cpath d='M7 12v8m6-14v20m6-16v12m5-6h4' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>%%CSS%%</style>
+</head>
+<body>
+<header><div class="page nav">
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="0" y="0" width="36" height="36" rx="10" fill="#344ed2"/><g stroke="#fff" stroke-width="3.1" stroke-linecap="round"><path d="M7 14v8M13 8v20M19 11v14"/><path d="M24 18h6" stroke="#ffcd9b"/></g></svg>Part Minus</div>
+<nav><button class="link" id="chat" title="Compare passes with ChatGPT">ChatGPT</button><button class="link" id="about" aria-haspopup="dialog" aria-controls="reader">About</button><button class="link" id="guide" aria-label="How it works"><span data-icon="help"></span>How it works</button><a download="Part-Minus.html" href="Part-Minus.html" id="offline"><span data-icon="download"></span>Save offline</a></nav>
+</div></header>
+<main class="page">
+<section class="banner">
+%%ART%%
+<div class="intro">
+<h1>Music minus <em>one</em></h1>
+<p>Turn a string trio or quartet recording into a practice track.</p>
+<button id="sample" class="try"><span data-icon="play"></span>Try a sample quartet</button>
+</div>
+</section>
+<div class="rowhead"><h2>Your files</h2><div id="privacy"><span data-icon="lock"></span>Processed on this device</div><button id="reset" class="link" hidden><span data-icon="reset"></span>Start over</button></div>
+<section class="files" aria-label="Music files">
+<label class="drop" id="audioZone">
+<input type="file" id="audioFile" accept=".mp3,audio/mpeg" aria-label="Choose an MP3 recording">
+<span class="file-icon audio"><span data-icon="audio"></span></span>
+<span class="details"><b>Recording</b><span id="audioName">Drop an MP3 here</span></span>
+<span class="browse" id="audioChoose">Choose MP3</span>
+</label>
+<label class="drop" id="scoreZone">
+<input type="file" id="scoreFile" accept=".mxl,.musicxml,.xml" aria-label="Choose an MXL or MusicXML score">
+<span class="file-icon score"><span data-icon="score"></span></span>
+<span class="details"><b>Score</b><span id="scoreName">Drop an MXL or MusicXML here</span></span>
+<span class="browse" id="scoreChoose">Choose score</span>
+</label>
+</section>
+<div id="sampleNote" hidden>Sample quartet · A computer performance of an Andante in D with extra audio after the score.</div>
+<div id="error" hidden role="alert"><span data-icon="alert"></span><div id="errorText"></div><button class="link" id="retry">Try again</button></div>
+<section class="panel listen" id="listen" hidden>
+<div class="rowhead">
+<div class="match"><span data-icon="ok"></span><h2>Matched passage</h2></div>
+<button class="link" id="compare">Compare passes</button>
+</div>
+<div class="compareHeader"><p id="timelineInfo"></p><span class="muted" id="matchInfo"></span></div>
+<details id="pitchInfo" hidden>
+<summary><span id="reference"></span><span data-icon="chevron"></span></summary>
+<div class="pitchBody">
+<p id="pitchExplanation"></p>
+<div id="pitchChart">
+<div class="pitchPlot">
+<div class="scale"><span id="pitchMax"></span><span id="pitchMin"></span></div>
+<svg role="img" id="pitchGraph" viewBox="0 0 800 88" preserveAspectRatio="none">
+<path id="pitchMean" stroke="#8c9ac7" stroke-width="1.2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke" fill="none"/>
+<path id="pitchTrace" stroke="#344ec8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke"/>
+</svg>
+</div>
+<div class="pitchTimes"><span>0:00</span><span id="pitchLength"></span></div>
+<ul id="pitchParts"></ul>
+</div>
+</div>
+</details>
+<div class="transport">
+<button id="toggle" aria-label="Play" class="round"><span data-icon="play"></span></button>
+<div class="rail">
+<canvas id="wave" height="120" width="2000" aria-hidden="true"></canvas>
+<input id="seek" type="range" aria-label="Position in matched passage" min="0" max="1" step=".01" value="0">
+</div>
+<span id="clock">0:00 / 0:00</span>
+</div>
+<div class="monitor" id="monitor" hidden>
+<div id="modes" role="group" aria-label="Listen to">
+<button data-mode="original">Original</button><button data-mode="mix" aria-pressed="true">Practice track</button><button data-mode="removed">Removed audio</button>
+</div>
+<span id="clipState" class="muted"></span>
+</div>
+</section>
+<section class="panel settings">
+<div class="fields">
+<div><label for="part">Part to reduce</label><div class="select"><select id="part" disabled><option>Load a score first</option></select><span data-icon="chevron"></span></div></div>
+<div><label for="strength">Reduction <output id="pct">94%</output></label>
+<div class="slider"><input type="range" id="strength" min="10" max="100" step="1" value="94"></div></div>
+<div><div id="passesLabel">Passes</div><div id="passes" role="group" aria-labelledby="passesLabel">
+<button aria-pressed="false">1</button><button aria-pressed="true">2</button><button aria-pressed="false">3</button><button aria-pressed="false">4</button><button aria-pressed="false">5</button></div></div>
+</div>
+<div id="progress" hidden role="status"><div><span id="phase"></span><span id="percent"></span></div><progress value="0" max="1"></progress></div>
+<div class="actions">
+<p class="hint" id="hint" aria-live="polite">Choose both files to match the score to the recording.</p>
+<div class="actionset">
+<button id="cancel" class="outline" hidden>Cancel</button>
+<button id="preview" class="outline" disabled><span data-icon="headphones"></span>Preview 20 s</button>
+<button id="make" class="primary" disabled><span data-icon="wave"></span>Create MP3</button>
+<a id="download" class="primary" hidden download><span data-icon="download"></span>Download MP3</a>
+</div></div>
+</section>
+<div class="foot"><span data-icon="info"></span><p>Notes shared by several players and room echo can remain audible. Start with two passes and compare by ear.</p></div>
+</main>
+%%TUNE%%
+<dialog id="reader" aria-labelledby="readerTitle">
+  <div class="readerBar">
+    <h2 id="readerTitle">A player’s guide</h2>
+    <a href="data:application/pdf;base64,%%GUIDE_PDF%%" download="Part-Minus.pdf">Download PDF</a>
+    <button id="readerClose" aria-label="Close guide" autofocus><span data-icon="close"></span></button>
+  </div>
+  <div id="readerPages" tabindex="0" role="region" aria-label="Part Minus guide">%%GUIDE_PAGES%%</div>
+</dialog>
+<dialog id="help"><div class="dialogBody">
+<button id="close" aria-label="Close" class="link"><span data-icon="close"></span></button>
+<h2>How it works</h2>
+<h3>Match the music</h3><p>Choose an MP3 and a full MXL or MusicXML score with a separate part for each player. The app follows pitches and tempo, checks written repeats, and keeps the passage shared by the files. Check the displayed range before exporting.</p>
+<h3>Automatic tuning</h3><p>Part Minus measures tuning before matching, then checks it against the notes and overtones in the shared passage. Open Automatic tuning to see the estimated A4 and how it changes. Each pass uses the same estimates from the original recording. Where notes overlap, the filter can fall back to the surrounding phrase. The players keep their original pitch and tempo.</p>
+<h3>Choose your part</h3><p>Select the player to reduce. The score guides a filter on the actual recording. The filter follows changing pitches, overtones and stereo positions. It never replaces the players with synthesized music.</p>
+<h3>Listen before exporting</h3><p>Click the waveform to choose a starting point. Preview a 20-second section and switch between the original, the practice track and the removed sound. If too much of the other players comes out, lower the reduction or try one pass. A third pass also reduces bow noise when the other players rest. Passes four and five revisit lingering harmonics at two time scales, with extra protection around notes from other players. Stronger filtering can thin the ensemble.</p>
+<h3>Compare settings</h3><p>Choose a point on the waveform, then select Compare passes. The app tests all five on the same 20 seconds. Click a pass number to use it. The optional Mac edition can ask ChatGPT to recommend a pass count from these numbers. It sends no audio, score, names or note sequences. You can review the figures before sending.</p>
+<h3>Save your track</h3><p>Create MP3 processes the full matched passage at the original speed. Download the result before closing this tab. The percentage sets the filter strength. The audible reduction varies with the music.</p>
+<h3>Known limits</h3><p>Shared notes, vibrato, reverberation and overlapping harmonics can leave traces of the part or affect the others. Cuts, unusual repeats, long cadenzas and very short excerpts can confuse the match. The app does not handle every repeat structure or every edition.</p>
+<p>Files are processed in this tab. On a computer, use Save offline to keep a copy you can open directly in Chrome. The copy contains the app and sample quartet only.</p>
+<details><summary>Audio and font credits</summary><pre>%%CREDITS%%</pre></details>
+</div></dialog>
+<script>%%SCRIPTS%%</script>
+</body></html>

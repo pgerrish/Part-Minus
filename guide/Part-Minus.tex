@@ -1,0 +1,528 @@
+% !TeX program = pdflatex
+% Part Minus | A player's guide
+% ---------------------------------------------------------------
+% Standalone, eight half-letter pages. All drawings and data are inline.
+% No images, bibliography, shell escape or external fonts are required.
+% In Overleaf, choose pdfLaTeX. Locally, run this command twice:
+%   pdflatex -halt-on-error Part-Minus.tex
+% Optional four-side print layout, after the normal PDF exists:
+%   pdflatex -jobname=Part-Minus-Booklet "\def\PrintBooklet{1}\input{Part-Minus.tex}"
+% Print the booklet on two US Letter sheets, landscape, double-sided,
+% short-edge binding, 100% scale. Nest the sheets and fold at the centre.
+% Do not select the printer driver's own booklet / multiple-pages mode.
+% ---------------------------------------------------------------
+\documentclass[10pt]{article}
+
+% The separate print run pairs the existing PDF pages for a saddle fold.
+\ifdefined\PrintBooklet
+  \usepackage[letterpaper,landscape,margin=0in]{geometry}
+  \usepackage{pdfpages}
+  \pagestyle{empty}
+  \newcommand{\printlayout}{%
+    \begin{document}
+    \includepdf[nup=2x1,pages={8,1,2,7,6,3,4,5},
+      pagecommand={\thispagestyle{empty}}]{Part-Minus.pdf}%
+    \end{document}}
+  \expandafter\printlayout
+\fi
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[paperwidth=5.5in,paperheight=8.5in,
+  textwidth=4.43in,top=.77in,bottom=.75in,
+  headheight=21pt,headsep=10pt,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.89]{helvet}
+\usepackage{microtype,xcolor,booktabs,array,ragged2e,fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{hyperref,bookmark}
+
+% The type, palette and marginal notes follow Evolution in Baby Steps.
+\definecolor{ink}{HTML}{142D3B}
+\definecolor{pine}{HTML}{006D68}
+\definecolor{ochre}{HTML}{B84A22}
+\definecolor{gold}{HTML}{E9A553}
+\definecolor{slate}{HTML}{496373}
+\definecolor{muted}{HTML}{ABC3C6}
+\definecolor{wash}{HTML}{E0F1ED}
+\definecolor{peach}{HTML}{FBEBDD}
+\definecolor{brass}{HTML}{946313}
+
+% Replace this one address if hosting changes.
+\newcommand{\apphost}{pgerrish.github.io/Part-Minus/}
+\newcommand{\app}[1]{\href{https://\apphost}{#1}}
+\hypersetup{colorlinks=true,linkcolor=pine,urlcolor=pine,
+  pdftitle={Part Minus},
+  pdfsubject={A player's guide to making a practice track from a string trio or quartet},
+  pdfkeywords={chamber music, violin, viola, cello, MusicXML, Fourier analysis},
+  pdfdisplaydoctitle=true,bookmarksopen=true}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\tinyhead}[1]{{\sffamily\bfseries\fontsize{8.2}{10}\selectfont
+  \textls[78]{\MakeUppercase{#1}}}}
+\newcommand{\ui}[1]{{\sffamily\bfseries\color{pine}#1}}
+\newcommand{\key}[1]{\textcolor{pine}{\textbf{#1}}}
+\newcommand{\rust}[1]{\textcolor{ochre}{#1}}
+\newcommand{\running}{A player's guide}
+\newcommand{\tailnote}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\hyperlink{cover}{\tinyhead{Part Minus}}}
+\fancyhead[R]{\sffamily\small\color{slate}\running}
+\fancyfoot[L]{\sffamily\fontsize{8.1}{9.7}\selectfont\color{slate}\tailnote}
+\fancyfoot[R]{\sffamily\small\bfseries\color{pine}\thepage}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{%
+  \color{muted}\leaders\hrule height\headrulewidth\hfill}}
+
+% Each step is a self-contained page. Links have fixed destinations so the
+% table of contents, the running head and the PDF outline can coexist.
+\newcommand{\lesson}[5]{%
+  \clearpage
+  \renewcommand{\running}{#1}\renewcommand{\tailnote}{#5}%
+  \pdfbookmark[0]{#4}{outline-#2}%
+  \hypertarget{#2}{{\color{ochre}\tinyhead{#3}}}\par
+  {\RaggedRight\bfseries\fontsize{20}{22.2}\selectfont #4\par}%
+}
+\newcommand{\lead}[1]{{\RaggedRight\fontsize{11.4}{14.3}\itshape\selectfont #1\par}}
+\newcommand{\sub}[1]{\par\addvspace{8pt}%
+  {\sffamily\bfseries\color{pine}\fontsize{10.5}{12.5}\selectfont #1\par}\nobreak}
+\newcommand{\aside}[2]{\par\addvspace{8pt}\begingroup
+  \small\setlength{\leftskip}{11pt}\setlength{\rightskip}{3pt}%
+  \noindent\llap{\textcolor{ochre}{\rule[.24em]{7pt}{1.25pt}}\hspace{4pt}}%
+  \textcolor{ochre}{\sffamily\bfseries #1}\enspace #2\par\endgroup}
+\newcommand{\figcap}[1]{\par\nobreak\refstepcounter{figure}%
+  {\sffamily\fontsize{9.1}{11.4}\selectfont\color{slate}\RaggedRight
+    \textcolor{pine}{\bfseries Figure~\thefigure}\enspace #1\par}}
+\newenvironment{drawing}{\par\addvspace{7pt}\begingroup\centering
+  \begin{tikzpicture}[x=1cm,y=1cm,>=Latex,line cap=round,line join=round,
+    every node/.style={font=\sffamily\small,text=ink,inner sep=1.5pt}]}
+  {\end{tikzpicture}\par\endgroup}
+\tikzset{
+  axis/.style={->,draw=slate,line width=.6pt},
+  guide/.style={draw=muted,densely dashed,line width=.55pt},
+  main/.style={draw=pine,line width=1.35pt},
+  alt/.style={draw=ochre,line width=1.35pt},
+  lbl/.style={font=\sffamily\bfseries\small},
+  tag/.style={font=\sffamily\fontsize{8.2}{9.5}\selectfont,text=slate}
+}
+
+% A bowed string instrument, drawn around its vertical centre line.
+% Parameters: x, y, scale, rotation, body, edge. The tip is at y=4.4.
+\newcommand{\halfbody}{%
+  (0,0)
+    .. controls (.34,-.01) and (.78,.13) .. (.78,.59)
+    .. controls (.78,.84) and (.62,1.02) .. (.69,1.11)
+    .. controls (.45,1.07) and (.39,1.53) .. (.59,1.57)
+    .. controls (.52,1.64) and (.69,1.78) .. (.62,2.03)
+    .. controls (.57,2.25) and (.34,2.39) .. (0,2.4)}
+\newcommand{\instrument}[6]{%
+  \begin{scope}[shift={(#1,#2)},rotate=#4,scale=#3]
+    \fill[ink] (-.052,-.07) rectangle (.052,.14);
+    \fill[gold!75!ink] (-.10,2.08)--(-.069,3.95)--(.069,3.95)--(.10,2.08)--cycle;
+    \foreach \side in {1,-1}{
+      \begin{scope}[xscale=\side]
+        \fill[#5] \halfbody -- cycle;
+        \draw[#6,line width=.8pt] \halfbody;
+        \begin{scope}[shift={(0,.065)},xscale=.918,yscale=.947]
+          \draw[#6,line width=.42pt] \halfbody;
+        \end{scope}
+        \draw[#6,line width=.85pt]
+          (.28,1.52) .. controls (.46,1.50) and (.26,1.03) .. (.43,.99);
+        \draw[#6,line width=.55pt] (.28,1.23)--(.415,1.26);
+        \fill[#6] (.28,1.52) circle (.039) (.43,.99) circle (.045);
+      \end{scope}}
+    \fill[white,opacity=.13] (-.56,.45)
+       .. controls (-.44,.16) and (-.06,.11) .. (.21,.13)
+       .. controls (-.08,.22) and (-.32,.41) .. (-.43,.82)--cycle;
+    \fill[ink] (-.095,3.88)--(-.119,4.18)--(.119,4.18)--(.095,3.88)--cycle;
+    \foreach \s/\t in {1/4.16,-1/4.08,1/4,-1/3.92}{
+      \draw[ink,line width=.86pt] (0,\t)--(.18*\s,\t);
+      \fill[ink] (.191*\s,\t) ellipse (.034 and .056);}
+    \filldraw[fill=#5,draw=#6,line width=.7pt] (0,4.28) circle (.13);
+    \draw[#6,line width=.55pt] (.051,4.28) arc (0:305:.061);
+    \fill[ink] (-.069,3.89)--(-.157,1.66)--(.157,1.66)--(.069,3.89)--cycle;
+    \fill[ink] (-.042,.03)--(-.155,.72) --(.155,.72)--(.042,.03)--cycle;
+    \draw[ink!70!gold,line width=1.7pt] (-.25,1.14)--(.25,1.14);
+    \draw[gold,line width=1.05pt] (-.25,1.15)--(.25,1.15);
+    \foreach \s in {-3,-1,1,3}{
+      \draw[white!85!gold,line width=.245pt] (.017*\s,3.87)--(.043*\s,1.15)--(.033*\s,.69);
+      \draw[ink,opacity=.64,line width=.25pt] (.036*\s,1.66)--(.043*\s,1.15)--(.033*\s,.72);}
+  \end{scope}}
+
+\begin{document}
+\color{ink}
+\thispagestyle{empty}
+\pdfbookmark[0]{Part Minus}{front}
+\hypertarget{cover}{{\color{pine}\tinyhead{A player's guide to trios and quartets}}}\par
+\vspace{.21in}
+{\bfseries\fontsize{42}{45}\selectfont Part Minus\par}
+\vspace{.045in}
+{\RaggedRight\fontsize{15.4}{19}\selectfont\color{slate}
+ How do you take the violinist's place\\in a recording you love?\par}
+\vspace{.16in}
+\begin{drawing}
+  \fill[wash] (0,0) rectangle (11.05,5.54);
+  % Five flowing stave lines recede behind the instruments.
+  \foreach \j in {0,...,4}{
+    \draw[pine!32!wash,line width=.52pt] (0,{2.16+.23*\j})
+      .. controls (2.03,{3.28+.23*\j}) and (3.89,{1.03+.23*\j}) .. (5.61,{1.96+.23*\j})
+      .. controls (7.48,{2.95+.23*\j}) and (8.15,{3.61+.23*\j}) .. (11.05,{2.53+.23*\j});}
+  \foreach \x/\y/\d in {.58/2.68/1.1,3.32/2.56/1,3.85/2.19/1,7.2/3.38/1,10.47/3.28/1}{
+    \fill[pine!54!wash,rotate around={24:(\x,\y)}] (\x,\y) ellipse (.135 and .09);
+    \draw[pine!54!wash,line width=.65pt] (\x+.12,\y+.04)--(\x+.12,\y+.78);}
+  \draw[pine!54!wash,line width=2pt] (3.44,3.34)--(3.97,2.97);
+  \draw[ink,line width=.86pt] (8.82,.75)--(8.87,1.56);
+  \instrument{1.87}{1.28}{.765}{-10}{peach}{ochre}
+  \instrument{5.28}{1.18}{.835}{-5}{pine}{ink}
+  \instrument{8.835}{.96}{.975}{-3}{gold}{ink}
+  \node[lbl,text=ochre] at (2.13,.46) {You on violin};
+  \node[lbl] at (5.43,.46) {Viola};
+  \node[lbl] at (8.96,.46) {Cello};
+\end{drawing}
+\vspace{.10in}
+{\fontsize{11.55}{15.2}\selectfont
+You know just how long the cellist waits before answering the violin. This time, you'd like to play the question.\par
+\smallskip
+Give Part Minus the recording and the score. It quiets the part you choose and makes a practice MP3. The other players keep their timing, their phrasing and the sound of the room.\par}
+\vfill
+{\color{pine}\rule{\linewidth}{.8pt}\par}
+{\sffamily\small
+ \app{\bfseries Open Part Minus}\hfill GitHub Pages\par
+ \hyperlink{start}{Make a track\enspace\textbf{2}}\hfill
+ \hyperlink{matching}{Inside the app\enspace\textbf{4}}\hfill
+ \hyperlink{help}{Quick help\enspace\textbf{8}}\par}
+
+
+% --------------------------------------------------------------------------
+% I. Using the app
+% --------------------------------------------------------------------------
+\lesson{I\quad Making a practice track}{start}{Step 01}
+  {Your first practice track}
+  {Short on time? Try the sample quartet before loading your own files.}
+
+\lead{Suppose you play first violin. You want to hear the second violin, viola and cello while you play your line.}
+
+\sub{1\quad Open the music}
+Open \app{\textbf{Part Minus}} in Chrome on your computer. Click \ui{Try a sample quartet} to load the example, or use two files of your own.
+
+\ui{Choose MP3}\enspace Select the ensemble recording.\\
+\ui{Choose score}\enspace Select the full score in MXL, MusicXML or XML format. Each player needs a separate part in the file, including the two violins.
+
+\sub{2\quad Find a passage}
+When \ui{Matched passage} appears, check its start and end times. Click the waveform just before a phrase you know well.
+
+\begin{drawing}
+  \fill[wash] (3.12,0) rectangle (6.52,1.04);
+  \foreach \k in {0,...,164}{
+    \pgfmathsetmacro{\x}{.085+.066*\k}
+    \pgfmathsetmacro{\a}{.035+(.19+.095*sin(8*\k)+.095*sin(17*\k))*(.78+.22*cos(75*\k))}
+    \draw[slate!74!white,line width=.88pt] (\x,.52-\a)--(\x,.52+\a);}
+  \draw[ochre,line width=1.2pt] (3.12,-.02)--(3.12,1.13);
+  \fill[ochre] (3.12,1.12) circle (2pt);
+  \node[tag,anchor=east,text=ochre] at (3.0,1.23) {Click here};
+  \draw[pine,line width=.65pt] (3.29,1.13)--(3.29,1.23)--(6.52,1.23)--(6.52,1.13);
+  \node[tag,above,text=pine] at (4.90,1.24) {20-second preview};
+  \draw[thin,slate] (.06,-.06)--(.06,-.16)--(10.94,-.16)--(10.94,-.06);
+  \node[tag,below] at (5.5,-.16) {The MP3 covers the full matched passage};
+\end{drawing}
+
+\sub{3\quad Take your place}
+Under \ui{Part to reduce}, choose \ui{Violin I}. You can use 1 to 5 passes. Start with 2 passes and 94\% \ui{Reduction}. That percentage sets the filter strength. How much violin you hear depends on the music.
+
+\sub{4\quad Listen, then save}
+Click \ui{Preview 20 s}. Switch between \ui{Original} and \ui{Practice track} as the phrase plays. Satisfied? Click \ui{Create MP3}, wait for processing to finish, then click \ui{Download MP3} before closing the tab.
+
+\aside{A useful check}{Switch to \ui{Removed audio}. Hear the second violin's answer there? Lower the reduction and preview the phrase again.}
+
+\lesson{I\quad Making a practice track}{passes}{Step 02}
+  {How many passes?}
+  {The figures are from one passage of Mozart's Divertimento, K.~563.}
+
+\lead{Listen for the cello's first note after a rest. Will you still hear that cue if you take out a little more violin?}
+
+\sub{Try all five on the same phrase}
+A pass is one round of filtering. Pick a phrase where the players have different notes. Click \ui{Compare passes}, then \ui{Test all five locally}. The app tracks the strongest vibrations, called peaks. It measures how much they fade, in decibels (dB).
+
+{\centering
+\setlength{\tabcolsep}{8pt}\renewcommand{\arraystretch}{1.17}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}crrr@{}}
+\toprule
+\textbf{Passes} & \textbf{Selected} & \textbf{Others} & \textbf{Shared}\\
+\midrule
+1 & 17.73 & 0.06 & 7.63\\
+2 & 21.35 & 0.06 & 8.74\\
+\key{3} & \key{22.79} & \key{0.07} & \key{9.18}\\
+4 & 23.10 & 0.07 & 9.27\\
+5 & 23.21 & 0.07 & 9.29\\
+\bottomrule
+\end{tabular*}
+\par}
+{\sffamily\small\color{slate}
+\textbf{Measured reductions in dB}\enspace Violin at 94\%, 0:06--0:26 into the match.\par}
+
+\sub{Read across a row}
+\key{Selected}\enspace These peaks seem to belong to your part alone. The higher the number, the more the app has quieted them.
+
+\key{Others}\enspace Near zero means little change at peaks the app assigns to the other players alone.
+
+\key{Shared}\enspace Two or more players contribute. We can measure how much sound went away, but whose was it?
+
+\sub{Choose by ear}
+The second pass adds 3.62~dB under \ui{Selected}. Going from three to five adds only 0.42~dB. Click \ui{3} in the table to try it. Preview both a busy phrase and a quiet one.
+
+\aside{Why listen again?}{A small average loss can hide a missing note in a quiet inner voice. Trust your ear.}
+
+% --------------------------------------------------------------------------
+% II. Following the performance
+% --------------------------------------------------------------------------
+\lesson{II\quad Following the performance}{matching}{Step 03}
+  {Where does the score end?}
+  {Example \enspace Mozart, K.~563, first movement \enspace\textbar\enspace violin, viola and cello}
+
+\lead{Your MP3 lasts 47 minutes. The score covers just the first movement. The players take a repeat. How much music should you keep?}
+
+\sub{Put the notes on the recording's clock}
+A bar can take two seconds one time and a little longer the next. The app compares the pitches it hears with the notes written for all the players. It lets the time between matches stretch or shrink and checks common choices of repeats and endings.
+
+\begin{drawing}
+  \node[lbl,anchor=west] at (.07,1.81) {First movement};
+  \node[tag,anchor=east] at (10.97,1.81) {Time in the original MP3};
+  \fill[wash] (.14,.63) rectangle (3.17,1.43);
+  \fill[peach] (3.17,.63) rectangle (6.20,1.43);
+  \fill[wash] (6.20,.63) rectangle (10.93,1.43);
+  \node[lbl] at (1.655,1.03) {Bars 1--73};
+  \node[lbl,text=ochre] at (4.685,1.03) {1--73 again};
+  \node[lbl] at (8.565,1.03) {Bars 74--187};
+  \foreach \x in {.14,3.17,6.20,10.93}{\draw[slate,line width=.6pt] (\x,.48)--(\x,1.43);}
+  \node[tag,anchor=west] at (.075,.22) {0:04};
+  \node[tag] at (3.17,.22) {2:33};
+  \node[tag] at (6.20,.22) {5:02};
+  \node[tag,anchor=east] at (11.00,.22) {8:55};
+\end{drawing}
+\figcap{The players return to bar 1 after bar 73. The app keeps the repeat. The match runs from 0:04.3 to 8:54.5, about 8 minutes 50 seconds.}
+
+\sub{How high is A today?}
+The app first estimates the pitch the players use. Suppose their A is 442~Hz. Looking for it at 440~Hz would miss the centre of the note. Once the score lines up, the app can follow small changes in each player's pitch.
+
+\begin{drawing}
+  \begin{scope}[shift={(1.40,.43)},x=.116cm,y=.40cm]
+    \foreach \v/\t in {0/437,3/440,5/442}{
+      \draw[muted!64,line width=.4pt] (0,\v)--(80,\v);
+      \node[tag,anchor=east] at (-.7,\v) {\t\,Hz};}
+    \draw[ochre,dashed,line width=.8pt] (0,3.126)--(80,3.126);
+    % Eighty successive averages of five values of the app's tuning trace.
+    % Horizontal coordinate is elapsed time in 80ths, vertical is Hz minus 437.
+    \draw[main,line width=.98pt] plot coordinates {
+      (0.5,2.69) (1.5,3.16) (2.5,4.17) (3.5,4.44) (4.5,3.36) (5.5,2.44)
+      (6.5,2.75) (7.5,2.91) (8.5,2.31) (9.5,1.46) (10.5,2.92) (11.5,3.44)
+      (12.5,3.54) (13.5,3.78) (14.5,3.97) (15.5,4.20) (16.5,3.76) (17.5,2.28)
+      (18.5,2.79) (19.5,3.51) (20.5,2.92) (21.5,3.17) (22.5,3.10) (23.5,3.21)
+      (24.5,3.76) (25.5,4.23) (26.5,3.57) (27.5,3.18) (28.5,3.11) (29.5,3.29)
+      (30.5,3.10) (31.5,1.77) (32.5,2.64) (33.5,4.66) (34.5,4.21) (35.5,4.32)
+      (36.5,3.98) (37.5,3.77) (38.5,3.99) (39.5,3.44) (40.5,3.31) (41.5,3.72)
+      (42.5,2.15) (43.5,2.01) (44.5,2.70) (45.5,3.19) (46.5,3.63) (47.5,4.33)
+      (48.5,4.83) (49.5,4.68) (50.5,4.04) (51.5,3.20) (52.5,3.31) (53.5,2.51)
+      (54.5,1.29) (55.5,2.61) (56.5,1.98) (57.5,1.73) (58.5,3.33) (59.5,2.95)
+      (60.5,2.79) (61.5,2.88) (62.5,2.70) (63.5,2.04) (64.5,2.30) (65.5,3.37)
+      (66.5,3.33) (67.5,3.22) (68.5,3.78) (69.5,3.22) (70.5,3.78) (71.5,3.44)
+      (72.5,2.53) (73.5,2.91) (74.5,2.97) (75.5,3.17) (76.5,3.23) (77.5,2.01)
+      (78.5,0.60) (79.5,1.19)
+    };
+    \foreach \x/\t in {0/0:00,26.667/2:57,53.333/5:54,80/8:50}{
+      \node[tag,below] at (\x,-.16) {\t};}
+  \end{scope}
+\end{drawing}
+\figcap{Open \ui{Automatic tuning} to see the pitch of A above middle C (A4), estimated from many notes. The dashed line marks the overall estimate of 440.1~Hz. Time here runs from the start of the match.}
+
+\aside{If the MP3 ends first}{The app keeps the stretch the two files have in common. It leaves out the rest of the score.}
+
+
+% --------------------------------------------------------------------------
+% III. Hearing the parts
+% --------------------------------------------------------------------------
+
+% A schematic peak at x with a given height and colour. The baseline is y=0.
+\newcommand{\peak}[3]{%
+  \begin{scope}[shift={(#1,0)},yscale=#2]
+    \path[fill=#3!18!white,draw=#3,line width=1.15pt]
+      (-.31,0) .. controls (-.07,0) and (-.085,1) .. (0,1)
+               .. controls (.085,1) and (.07,0) .. (.31,0);
+  \end{scope}}
+
+\lesson{III\quad Inside the sound}{note}{Step 04}
+  {What's in one note?}
+  {The drawings on this page and the next are simplified examples.}
+
+\lead{Draw your bow across the open A string of a violin. You hear one note. How many vibrations make up that sound?}
+
+\sub{First, look at the sound in time}
+The violin sets the air vibrating. Imagine that the pattern of air pressure repeats 440 times each second. We call that rate its \key{frequency} and write it as \key{440~Hz}. Here is a tiny piece of that A.
+
+\begin{drawing}
+  \fill[peach] (.41,-.83) rectangle (3.81,.83);
+  \draw[axis] (.22,0)--(10.94,0);
+  \foreach \x in {.41,3.81,7.21,10.61}{\draw[guide] (\x,-.81)--(\x,.85);}
+  % The three sine amplitudes match the peak heights below.
+  \draw[alt,line width=1.10pt] plot[domain=0:3,samples=184,variable=\t]
+    ({.41+3.40*\t},{.56*(sin(360*\t)+.50*sin(720*\t)+.28*sin(1080*\t))});
+  \draw[ochre,line width=.62pt] (.41,.90)--(.41,1.00)--(3.81,1.00)--(3.81,.9);
+  \node[tag,above,text=ochre] at (2.11,1.03) {One repetition};
+  \node[tag,anchor=east] at (10.84,1.19) {Time in milliseconds};
+  \foreach \x/\t in {.41/0,3.81/2.27,7.21/4.55,10.61/6.82}
+    \node[tag,below] at (\x,-.86) {\t};
+\end{drawing}
+\figcap{The air pressure rises and falls. You can see three repetitions in less than seven thousandths of a second.}
+
+\sub{Now look at the very same sound by frequency}
+A \key{Fourier transform} asks how much of each simple vibration it would take to make that wiggle. Draw a peak for each answer. The stronger the vibration, the taller its peak.
+
+\begin{drawing}
+  \draw[axis] (.41,0)--(.41,1.87) node[tag,right] {Strength};
+  \draw[axis] (.41,0)--(10.94,0);
+  \node[tag,anchor=east] at (10.84,1.87) {Frequency in Hz};
+  \foreach \x/\f/\h in {3.46/440/1.48,6.51/880/.74,9.56/1320/.4144}{
+    \peak{\x}{\h}{ochre}
+    \node[lbl,below] at (\x,-.06) {\f};}
+  \node[tag,below] at (.41,-.06) {0};
+  \node[tag,above,text=ochre] at (3.46,1.51) {A};
+  \node[tag,above] at (6.51,.78) {Twice as fast};
+  \node[tag,above] at (9.56,.46) {Three times as fast};
+\end{drawing}
+\figcap{This is a \textbf{frequency spectrum}. Faster vibrations appear farther to the right. All three peaks sound at once.}
+
+\aside{Why a violin sounds like a violin}{The higher peaks at 880 and 1,320~Hz are \emph{harmonics} of the A. A real violin has many more. Their relative strengths help you tell a violin from a flute playing the same note.}
+
+
+% Two matched plots.  Horizontal position is linear in frequency.
+% Parameters: y-offset, title, heights of 440, 880, and shared 1320 Hz.
+\newcommand{\duet}[5]{%
+  \begin{scope}[yshift=#1cm]
+    \node[lbl,anchor=west] at (.00,1.94) {#2};
+    \draw[axis] (.15,0)--(10.95,0);
+    \peak{1.350}{1.09}{pine}%
+    \peak{2.340}{#3}{ochre}%
+    \peak{4.320}{.79}{pine}%
+    \peak{6.300}{#4}{ochre}%
+    \peak{7.290}{.43}{pine}%
+    \peak{10.26}{#5}{brass}%
+    \foreach \x/\f in {1.35/330,2.34/440,4.32/660,6.30/880,7.29/990,10.26/1320}
+      \node[tag,below] at (\x,-.06) {\f};
+  \end{scope}}
+
+\lesson{III\quad Inside the sound}{duet}{Step 05}
+  {Whose peak is it?}
+  {A shared peak can contain a little of each player, even on different notes.}
+
+\lead{Keep playing that A. Now the violist joins you on the E below it. The cellist has a rest. Can we quiet just the violin?}
+
+\sub{Use the score to predict the peaks}
+Let's use round numbers. The \rust{\textbf{violin}} gives us 440, 880 and 1,320~Hz. The \key{viola} gives us 330, 660, 990 and 1,320~Hz. Did you spot the number that comes up twice?
+
+\begin{drawing}
+  \fill[peach] (1.94,-.02) rectangle (2.74,4.28);
+  \fill[gold!17] (9.86,-.02) rectangle (10.66,4.28);
+  \duet{2.62}{Original}{1.42}{.71}{.87}
+  \duet{0}{Practice track}{.17}{.09}{.62}
+  \node[lbl,text=ochre] at (5.03,4.55) {Violin};
+  \node[lbl,text=pine] at (7.32,4.55) {Viola};
+  \node[lbl,text=brass] at (10.26,4.55) {Both};
+  \draw[ochre,thin] (4.60,4.43)--(2.37,4.12) (5.37,4.43)--(6.30,3.44);
+  \draw[pine,thin] (7.30,4.35)--(7.29,3.15);
+  \draw[brass,thin] (10.26,4.35)--(10.26,3.59);
+  \node[tag,anchor=east] at (9.54,1.94) {Frequency in Hz};
+\end{drawing}
+\figcap{Compare peak heights straight down the page. The violin's 440~Hz peak shrinks. The viola's 330~Hz peak stays put. The two instruments share the peak at 1,320~Hz.}
+
+\sub{Give each frequency its own volume control}
+At 440~Hz the app can turn the volume way down. At 1,320~Hz, doing that would take some of the viola with it. So the app lowers that peak more gently.
+
+Stereo gives another clue. Suppose the violin sounds louder on the left when it plays alone. A shared peak that sounds louder on the left may have more violin in it.
+
+\aside{One beat later}{The violin rests and the viola plays A. What happens to 440~Hz now? The app leaves it alone.}
+
+
+\lesson{III\quad Inside the sound}{windows}{Step 06}
+  {How does it follow a tune?}
+  {A short-time Fourier transform gives a fresh spectrum for each window.}
+
+\lead{We need to know when the violin hands the tune to the viola. How often should we take a fresh look at the sound?}
+
+\sub{Slide a little window along the music}
+The app takes a sliver of sound, finds the peaks and adjusts their volumes. Then it slides the window along and repeats the process.
+
+\begin{drawing}
+  % At 48 kHz, each 4096-sample window spans 85.33 ms.
+  % A 512-sample hop shifts the next window by one eighth of its width.
+  \foreach \j/\labeltext/\clr in {0/First/pine,1/Next/ochre,2/Next/pine}{
+    \pgfmathsetmacro{\x}{1.52+.91*\j}
+    \pgfmathsetmacro{\yy}{2.38-1.03*\j}
+    \node[lbl,anchor=west,text=\clr] at (.02,\yy) {\labeltext};
+    \begin{scope}[shift={(\x,\yy)}]
+      \fill[\clr!8!white] (0,-.40) rectangle (7.28,.40);
+      \draw[\clr,line width=.65pt] (0,.40)--(0,-.40)
+        (7.28,.40)--(7.28,-.40);
+      \draw[\clr,line width=.86pt] plot[domain=0:1,samples=157,variable=\t]
+        ({7.28*\t},{.252*sin(180*\t)^2*
+          (sin(360*12*(\t+\j/8))+.44*sin(360*24*(\t+\j/8)))});
+    \end{scope}}
+  \draw[guide] (1.52,1.93)--(1.52,.91) (2.43,1.93)--(2.43,1.80);
+  \draw[<->,slate,line width=.6pt] (1.52,1.35)--(2.43,1.35);
+  \draw[slate,line width=.6pt] (1.52,2.94)--(1.52,3.06)--(8.80,3.06)--(8.80,2.94);
+  \node[tag,above] at (5.16,3.06) {One window lasts about 85 milliseconds};
+  \draw[axis] (1.52,-.24)--(10.87,-.24);
+  \node[tag,below left] at (10.87,-.24) {Time};
+  \foreach \x/\f in {1.52/0,2.43/11,3.34/21}{
+    \draw[slate] (\x,-.19)--(\x,-.29);
+    \node[tag,below] at (\x,-.31) {\f};}
+  \node[tag,below right] at (3.76,-.31) {milliseconds};
+\end{drawing}
+\figcap{Follow the left edge. A new window starts about every 11 milliseconds here. Most of its music was in the last window, too.}
+
+\sub{Put the music back together}
+Running the Fourier transform backwards turns the adjusted vibrations back into sound. The app fades the edges of each piece and blends the pieces into one continuous phrase.
+
+\sub{What changes on another pass?}
+Each new pass works on the sound left by the previous one. \key{Passes 1 and 2} use two window sizes. Long windows help tell close pitches apart. Short ones follow quick changes.
+
+\key{Pass~3} also tackles bow noise when the others rest. \key{Pass~4} revisits sustained notes. \key{Pass~5} checks how notes begin and end.
+
+\aside{Whose playing do I hear?}{The original players, at their own pitch and tempo. The app makes the MP3 once, after the final pass.}
+
+% --------------------------------------------------------------------------
+% IV. Back cover
+% --------------------------------------------------------------------------
+\lesson{IV\quad Quick reference}{help}{Quick help}
+  {At the music stand}
+  {Play a familiar phrase. Can you hear the cues you need to come in?}
+
+\sub{Three things to try}
+\key{No match?} Check the work, movement and key. Use MusicXML with separate parts. For tricky repeats, try an MP3 of one movement.
+
+\key{Still hear your line?} Try one more pass. A room echo may linger, and two players in unison can be hard to separate.
+
+\key{Others sound thin?} Listen to \ui{Removed audio}. If you hear a line you want to keep, try fewer passes or lower \ui{Reduction}.
+
+\sub{Can I work offline?}
+Click \ui{Save offline}. Open the downloaded HTML file in Chrome. All five passes run locally. Your MP3 and score stay on your computer.
+
+\sub{Where does ChatGPT come in?}
+For advice on passes, choose \ui{ChatGPT}, then \ui{Download Mac edition}. Unzip and open \ui{Start-Part-Minus.command} with Node.js 18 or later. Leave Terminal open.
+
+Run the comparison on \hyperlink{passes}{page~3}. Choose \ui{Continue with ChatGPT}, sign in, pick a goal and click \ui{Send measurements to ChatGPT}. Sharing the numbers and your goal may use plan credits.
+
+\sub{Coming soon}
+\key{One note at a time.} The score will serve as an index to each recorded part. Select \emph{viola, measure~52, beat~2} to hear that one note as the violist played it, directly from the recording.
+
+\key{Lead the ensemble.} Imagine holding a note a little longer, then lifting your violin to cue the next entrance. Part Minus will use your movements and the sound of your playing through the microphone to let the recorded trio or quartet follow your timing.
+
+\vfill
+{\color{pine}\rule{\linewidth}{.8pt}\par}
+{\sffamily\small \app{\bfseries\apphost}\hfill GitHub Pages\par}
+
+\end{document}
