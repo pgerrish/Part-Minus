@@ -26,6 +26,7 @@ const time=(sec,tenths=false)=>{
 const bytes=data=>Uint8Array.from(atob(data),c=>c.charCodeAt(0));
 const workerURL=URL.createObjectURL(new Blob([bytes(WORKER_BINARY)],{type:'text/javascript'}));
 let audioFile=null,scoreFile=null,score=null,session=0,worker=null,busy='',passes=2,match=null,rendered=null,saveURL=null,isSample=false;
+let omrJob=null;
 let cursor=0,mode='original',ctx,playing=false,token=0,clockZero=null,animation=null,sources=[],gainA,gainB,nextSend=0,pending=false;
 const duration=()=>match?match.end-match.start:0;
 const segment=()=>rendered?[rendered.from,rendered.to]:[0,duration()];
@@ -61,7 +62,7 @@ function showProgress(text,value){
 }
 function updateNames(){
   for(const [key,f] of [['audio',audioFile],['score',scoreFile]]){
-    const name=f?f.name:(key==='audio'?'Drop an MP3 here':'Drop an MXL or MusicXML here');
+    const name=f?f.name:(key==='audio'?'Drop an MP3 here':'Drop a PDF, image or MusicXML here');
     $(key+'Name').textContent=name;$(key+'Name').title=name;
     $(key+'Choose').textContent=f?'Replace':(key==='audio'?'Choose MP3':'Choose score');
     $(key+'Zone').classList.toggle('filled',!!f);
@@ -78,6 +79,7 @@ function discard(){
   setMode('original');
 }
 function unload(){
+  omrJob?.abort();omrJob=null;
   resetTrials();session++;worker?.terminate();worker=null;discard();busy='';cursor=0;match=null;status('');
 }
 function reset(){
@@ -103,8 +105,8 @@ function strengthChanged(){
 }
 async function load(files,demo=false){
   const audio=files.find(f=>/\.mp3$/i.test(f.name)||f.type==='audio/mpeg');
-  const xml=files.find(f=>/\.(mxl|xml|musicxml)$/i.test(f.name));
-  if(!audio&&!xml){status('Choose an MP3 recording or an MXL, MusicXML or XML score.');return}
+  const xml=files.find(f=>/\.(mxl|xml|musicxml|pdf|png|jpe?g|tiff?)$/i.test(f.name));
+  if(!audio&&!xml){status('Choose an MP3, PDF, scan or MusicXML score.');return}
   unload();const id=session;
   if(isSample&&!demo){audioFile=scoreFile=score=null;setParts()}
   isSample=demo;
@@ -114,12 +116,26 @@ async function load(files,demo=false){
   if(scoreFile&&!score){
     info('Reading parts from the score…');
     try{
-      const parsed=await parseScore(await scoreFile.arrayBuffer());
+      let source=scoreFile;
+      if(/\.(pdf|png|jpe?g|tiff?)$/i.test(source.name)){
+        const csrf=document.querySelector('meta[name="pm-local"]')?.content;
+        if(!csrf)throw new Error('PDF recognition needs the local Mac edition with Audiveris installed. You can still import MusicXML here.');
+        omrJob=new AbortController();busy='omr';controls();showProgress('Audiveris is recognizing the score',0);
+        info('Recognizing notation locally with Audiveris…');
+        const response=await fetch('/score-engine/recognize',{method:'POST',headers:{
+          'Content-Type':'application/octet-stream','X-Part-Minus':csrf,'X-Score-Extension':source.name.split('.').pop().toLowerCase()
+        },body:source,signal:omrJob.signal});
+        if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.error||'Audiveris recognition failed.')}
+        source=new File([await response.blob()],source.name.replace(/\.[^.]+$/,'')+'.'+response.headers.get('X-Score-Extension'));
+        if(id!==session)return;
+        busy='';omrJob=null;controls();
+      }
+      const parsed=await parseScore(await source.arrayBuffer());
       if(id!==session)return;
       score=parsed;setParts();controls();
     }catch(e){
       if(id!==session)return;
-      status(e.message);info('Choose a new score to continue.');controls();return;
+      busy='';omrJob=null;status(e.message);info('Choose a new score to continue.');controls();return;
     }
   }
   if(id!==session)return;
@@ -335,4 +351,5 @@ $('sample').onclick=()=>{
   load([new File([bytes(DEMO_AUDIO)],'Andante in D.mp3',{type:'audio/mpeg'}),new File([bytes(DEMO_SCORE)],'String quartet.mxl')],true);
 };
 if(location.protocol==='file:')$('offline').hidden=true;
+if(document.querySelector('meta[name="pm-local"]'))$('omrNote').textContent='PDF and scan recognition runs locally with Audiveris. Check the recognized parts and matched passage before filtering.';
 controls();
