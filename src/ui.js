@@ -127,7 +127,7 @@ async function load(files,demo=false){
       if(/\.(pdf|png|jpe?g|tiff?)$/i.test(source.name)){
         const csrf=document.querySelector('meta[name="pm-local"]')?.content;
         if(!csrf)throw new Error('PDF recognition needs the local Mac edition with Audiveris installed. You can still import MusicXML here.');
-        omrJob=new AbortController();busy='omr';controls();showProgress('Audiveris is reading the score',null);
+        omrJob=new AbortController();busy='omr';controls();showProgress('Reading the score',null);
         info('Reading notation locally with Audiveris…');
         const readingSince=Date.now(),signal=omrJob.signal;
         const refresh=async()=>{
