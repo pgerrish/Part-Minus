@@ -3,12 +3,13 @@
 const http=require('node:http'),crypto=require('node:crypto'),{execFile}=require('node:child_process');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {Connection}=require('./session.cjs');
+const {recognize,readScore}=require('./score-engine.cjs');
 const home=path.join(os.homedir(),'Library','Application Support','Part Minus');
 const nonce=()=>crypto.randomBytes(32).toString('base64url');
 function open(url){execFile('/usr/bin/open',[url],e=>{if(e)console.error('Could not open the default browser.')})}
-function createApp({directory=home,page=path.join(__dirname,'Part-Minus.html'),launch=open,request,port=18371}={}){
+function createApp({directory=home,page=fs.existsSync(path.join(__dirname,'Part-Minus.html'))?path.join(__dirname,'Part-Minus.html'):path.join(__dirname,'../docs/Part-Minus.html'),launch=open,request,port=18371}={}){
   const csrf=nonce(),route='/studio/'+nonce();
-  let origin,session,working=false;
+  let origin,session,working=false,recognizing=false;
   const server=http.createServer(async (req,res)=>{
     res.setHeader('Cache-Control','no-store');
     res.setHeader('Referrer-Policy','no-referrer');
@@ -34,6 +35,24 @@ function createApp({directory=home,page=path.join(__dirname,'Part-Minus.html'),l
         message='Sign-in did not complete. Return to Part Minus to try again.';
       }finally{working=false}
       return answer(200,'<!doctype html><title>Part Minus</title><meta name="viewport" content="width=device-width"><style>body{font:18px/1.5 system-ui;color:#15224d;margin:10vh auto;max-width:34em;padding:1em}</style><h1>Part Minus</h1><p>'+message+'</p><p>You may close this tab.</p><script>history.replaceState(null,"","/finished")</script>','text/html');
+    }
+    if(req.method==='POST'&&req.url==='/score-engine/recognize'){
+      if(req.headers.origin!==origin||req.headers['x-part-minus']!==csrf||req.headers['content-type']!=='application/octet-stream')return deny();
+      if(recognizing)return answer(409,{error:'Audiveris is already reading a score.'});
+      recognizing=true;
+      const controller=new AbortController();
+      const closed=()=>{if(!res.writableEnded)controller.abort()};
+      res.on('close',closed);
+      try{
+        const input=await readScore(req);
+        const result=await recognize(input,req.headers['x-score-extension'],{signal:controller.signal});
+        if(!res.destroyed){
+          res.writeHead(200,{'Content-Type':'application/octet-stream','X-Score-Extension':result.extension});
+          res.end(result.data);
+        }
+      }catch(e){if(!res.destroyed)answer(400,{error:e.message||'Score recognition failed.'})}
+      finally{recognizing=false;res.off('close',closed)}
+      return;
     }
     if(req.method!=='POST'||req.headers.origin!==origin||req.headers['x-part-minus']!==csrf||req.headers['content-type']!=='application/json')return deny();
     const op=req.url;
