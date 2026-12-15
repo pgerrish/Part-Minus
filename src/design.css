@@ -222,3 +222,12 @@ pre{font: .81rem/1.55 DM,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
  .readerBar h2{font-size:1.12rem}
  .readerBar a{font-size:.82rem}
 }
+
+/* Audiveris: no invented percentage while the sheet count is unknown. */
+@keyframes omr-fade{0%,100%{opacity:1}50%{opacity:.32}}
+#progress.omr-reading #phase{color:var(--blue);animation:omr-fade 3s ease-in-out infinite}
+#progress.omr-reading #percent{color:var(--sub);font-size:.85rem}
+#progress.omr-reading progress:indeterminate{background:linear-gradient(90deg,var(--pale) 20%,var(--blue) 50%,var(--pale) 80%);background-size:250% 100%;animation:omr-sweep 2.8s linear infinite}
+#progress.omr-reading progress:indeterminate::-webkit-progress-bar{background:transparent}
+@keyframes omr-sweep{from{background-position:100% 0}to{background-position:0% 0}}
+@media(prefers-reduced-motion:reduce){#progress.omr-reading #phase,#progress.omr-reading progress:indeterminate{animation:none}}
