@@ -26,7 +26,8 @@ const time=(sec,tenths=false)=>{
 const bytes=data=>Uint8Array.from(atob(data),c=>c.charCodeAt(0));
 const workerURL=URL.createObjectURL(new Blob([bytes(WORKER_BINARY)],{type:'text/javascript'}));
 let audioFile=null,scoreFile=null,score=null,session=0,worker=null,busy='',passes=2,match=null,rendered=null,saveURL=null,isSample=false;
-let omrJob=null;
+let omrJob=null,omrTimer=null;
+function stopOmrTimer(){clearInterval(omrTimer);omrTimer=null;}
 let cursor=0,mode='original',ctx,playing=false,token=0,clockZero=null,animation=null,sources=[],gainA,gainB,nextSend=0,pending=false;
 const duration=()=>match?match.end-match.start:0;
 const segment=()=>rendered?[rendered.from,rendered.to]:[0,duration()];
@@ -38,6 +39,7 @@ function status(text){
 }
 function controls(){
   $('progress').hidden=!busy;
+  $('progress').classList.toggle('omr-reading',busy==='omr');
   $('cancel').hidden=!busy;
   $('make').hidden=!!busy||!!saveURL;
   $('preview').hidden=!!busy||!!saveURL;
@@ -57,8 +59,10 @@ function controls(){
   if(busy==='compare')for(const b of $('passes').children)b.disabled=true;
 }
 function showProgress(text,value){
-  $('phase').textContent=text;$('percent').textContent=Math.round(value*100)+'%';
-  $('progress').querySelector('progress').value=value;
+  $('phase').textContent=text;
+  const bar=$('progress').querySelector('progress');
+  if(value==null){bar.removeAttribute('value');$('percent').textContent='';}
+  else{bar.value=value;$('percent').textContent=Math.round(value*100)+'%';}
 }
 function updateNames(){
   for(const [key,f] of [['audio',audioFile],['score',scoreFile]]){
@@ -79,7 +83,7 @@ function discard(){
   setMode('original');
 }
 function unload(){
-  omrJob?.abort();omrJob=null;
+  stopOmrTimer();omrJob?.abort();omrJob=null;
   resetTrials();session++;worker?.terminate();worker=null;discard();busy='';cursor=0;match=null;status('');
 }
 function reset(){
@@ -120,22 +124,40 @@ async function load(files,demo=false){
       if(/\.(pdf|png|jpe?g|tiff?)$/i.test(source.name)){
         const csrf=document.querySelector('meta[name="pm-local"]')?.content;
         if(!csrf)throw new Error('PDF recognition needs the local Mac edition with Audiveris installed. You can still import MusicXML here.');
-        omrJob=new AbortController();busy='omr';controls();showProgress('Audiveris is recognizing the score',0);
-        info('Recognizing notation locally with Audiveris…');
+        omrJob=new AbortController();busy='omr';controls();showProgress('Audiveris is reading the score',null);
+        info('Reading notation locally with Audiveris…');
+        const readingSince=Date.now(),signal=omrJob.signal;
+        const refresh=async()=>{
+          try{
+            const r=await fetch('/score-engine/progress',{headers:{'X-Part-Minus':csrf},signal,cache:'no-store'});
+            const p=(await r.json()).progress;
+            if(id!==session||busy!=='omr'||signal.aborted)return;
+            const sec=Math.floor((Date.now()-readingSince)/1000);
+            const detail=p?.total?String(p.completed)+' of '+p.total+' pages completed':p?.completed?String(p.completed)+' pages completed':'Working';
+            const bar=$('progress').querySelector('progress');
+            if(p?.total){bar.value=Math.min(.99,p.completed/p.total);}else bar.removeAttribute('value');
+            $('percent').textContent=detail+' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+            if(p?.step)info((p.page?'Page '+p.page+' · ':'')+p.step.toLowerCase().replaceAll('_',' ')+' completed');
+          }catch{}
+        };
+        omrTimer=setInterval(refresh,1000);
         const response=await fetch('/score-engine/recognize',{method:'POST',headers:{
-          'Content-Type':'application/octet-stream','X-Part-Minus':csrf,'X-Score-Extension':source.name.split('.').pop().toLowerCase()
+          'Content-Type':'application/octet-stream','X-Part-Minus':csrf,'X-Score-Extension':source.name.split('.').pop().toLowerCase(),'X-Score-Name':encodeURIComponent(source.name)
         },body:source,signal:omrJob.signal});
         if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.error||'Audiveris recognition failed.')}
         source=new File([await response.blob()],source.name.replace(/\.[^.]+$/,'')+'.'+response.headers.get('X-Score-Extension'));
         if(id!==session)return;
-        busy='';omrJob=null;controls();
+        stopOmrTimer();busy='';omrJob=null;controls();
+        const folder=decodeURIComponent(response.headers.get('X-Score-Folder')||'');
+        if(folder){$('omrNote').textContent='MusicXML saved in '+folder;$('omrNote').title=folder;}
+        scoreFile=source;
       }
       const parsed=await parseScore(await source.arrayBuffer());
       if(id!==session)return;
       score=parsed;setParts();controls();
     }catch(e){
       if(id!==session)return;
-      busy='';omrJob=null;status(e.message);info('Choose a new score to continue.');controls();return;
+      stopOmrTimer();busy='';omrJob=null;status(e.message);info('Choose a new score to continue.');controls();return;
     }
   }
   if(id!==session)return;
