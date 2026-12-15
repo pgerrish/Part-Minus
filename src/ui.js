@@ -135,7 +135,7 @@ async function load(files,demo=false){
             const sec=Math.floor((Date.now()-readingSince)/1000);
             const detail=p?.total?String(p.completed)+' of '+p.total+' pages completed':p?.completed?String(p.completed)+' pages completed':'Working';
             const bar=$('progress').querySelector('progress');
-            if(p?.total){bar.value=Math.min(.99,p.completed/p.total);}else bar.removeAttribute('value');
+            if(p?.total&&p.completed>0){bar.value=Math.min(1,p.completed/p.total);}else bar.removeAttribute('value');
             $('percent').textContent=detail+' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
             if(p?.step)info((p.page?'Page '+p.page+' · ':'')+p.step.toLowerCase().replaceAll('_',' ')+' completed');
           }catch{}
@@ -150,7 +150,7 @@ async function load(files,demo=false){
         stopOmrTimer();busy='';omrJob=null;controls();
         const folder=decodeURIComponent(response.headers.get('X-Score-Folder')||'');
         if(folder){$('omrNote').textContent='MusicXML saved in '+folder;$('omrNote').title=folder;}
-        scoreFile=source;
+        scoreFile=source;updateNames();
       }
       const parsed=await parseScore(await source.arrayBuffer());
       if(id!==session)return;
