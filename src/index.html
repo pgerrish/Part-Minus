@@ -80,6 +80,7 @@
 </div>
 </section>
 <section class="panel settings">
+<div id="progress" hidden role="status"><div><span id="phase"></span><span id="percent"></span></div><progress value="0" max="1"></progress></div>
 <div class="fields">
 <div><label for="part">Part to reduce</label><div class="select"><select id="part" disabled><option>Load a score first</option></select><span data-icon="chevron"></span></div></div>
 <div><label for="strength">Reduction <output id="pct">94%</output></label>
@@ -87,7 +88,6 @@
 <div><div id="passesLabel">Passes</div><div id="passes" role="group" aria-labelledby="passesLabel">
 <button aria-pressed="false">1</button><button aria-pressed="true">2</button><button aria-pressed="false">3</button><button aria-pressed="false">4</button><button aria-pressed="false">5</button></div></div>
 </div>
-<div id="progress" hidden role="status"><div><span id="phase"></span><span id="percent"></span></div><progress value="0" max="1"></progress></div>
 <div class="actions">
 <p class="hint" id="hint" aria-live="polite">Choose both files to match the score to the recording.</p>
 <div class="actionset">
