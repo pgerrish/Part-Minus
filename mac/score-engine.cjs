@@ -1,8 +1,23 @@
 'use strict';
 // Shared, dependency-free Audiveris CLI adapter. No network access.
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
-const {execFile}=require('node:child_process'),{promisify}=require('node:util');
-const run=promisify(execFile);
+const {spawn}=require('node:child_process');
+// Stream logs rather than accumulating them in execFile's limited buffer.
+// Recognition has no wall-clock deadline; cancellation still kills the process.
+function run(cmd,args,{signal,cwd}){
+  return new Promise((resolve,reject)=>{
+    const child=spawn(cmd,args,{signal,cwd,windowsHide:true,stdio:['ignore','pipe','pipe']});
+    let failure;
+    child.on('error',error=>{failure=error});
+    child.stdout.on('data',chunk=>process.stdout.write(chunk));
+    child.stderr.on('data',chunk=>process.stderr.write(chunk));
+    child.once('close',(code,reason)=>{
+      if(failure)reject(failure);
+      else if(code===0)resolve();
+      else reject(new Error('Audiveris exited: '+(reason||code)));
+    });
+  });
+}
 const MAX_INPUT=64*1024*1024, MAX_OUTPUT=64*1024*1024;
 async function executable(){
   const candidates=[process.env.AUDIVERIS_BIN,
@@ -36,10 +51,9 @@ async function recognize(input,extension,{signal,bin}={}){
     await fs.mkdir(output);await fs.writeFile(source,input,{mode:0o600});
     try{
       await run(cmd,['-batch','-transcribe','-export','-output',output,'--',source],
-        {signal,timeout:480000,maxBuffer:8*1024*1024,cwd:work,windowsHide:true});
+        {signal,cwd:work});
     }catch(e){
       if(signal?.aborted)throw new Error('Recognition canceled.');
-      if(e.killed)throw new Error('Audiveris timed out. Try a shorter score.');
       throw new Error('Audiveris could not transcribe the score. Check that it opens on this Mac and that the score is readable.');
     }
     const files=await collect(output);
