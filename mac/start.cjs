@@ -51,8 +51,8 @@ function createApp({directory=home,page=fs.existsSync(path.join(__dirname,'Part-
         const input=await readScore(req);
         const result=await recognize(input,req.headers['x-score-extension'],{signal:controller.signal,originalName:decodeURIComponent(req.headers['x-score-name']||'score'),onProgress:p=>{scoreProgress=p}});
         if(!res.destroyed){
-          res.writeHead(200,{'Content-Type':'application/octet-stream','X-Score-Extension':result.extension,'X-Score-Folder':encodeURIComponent(result.savedFolder||'')});
-          res.end(result.data);
+          res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+          res.end(JSON.stringify({savedFolder:result.savedFolder,exports:result.exports.map(f=>({name:f.name,extension:f.extension,base64:f.data.toString('base64')}))}));
         }
       }catch(e){if(!res.destroyed)answer(400,{error:e.message||'Score recognition failed.'})}
       finally{recognizing=false;res.off('close',closed)}
