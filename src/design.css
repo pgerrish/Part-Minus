@@ -88,7 +88,7 @@ select:disabled{color:#697691;background:#fafbfc;opacity:1}
 #error{display:flex;align-items:center;gap:12px;color:#924226;background:#fff0e8;border:1px solid #ffccb4;border-radius:12px;font-size:.94rem;padding:14px 18px;margin-top:16px}
 #errorText{flex:1}
 #retry{text-decoration:underline}
-#progress{margin:20px 0 -6px}
+#progress{margin:0 0 20px}
 #progress div{display:flex;justify-content:space-between;font-size:.96rem;font-weight:580}
 progress{appearance:none;display:block;border:0;height:6px;margin:9px 0 0;width:100%;border-radius:8px;overflow:hidden}
 progress::-webkit-progress-bar{background:var(--pale)}
