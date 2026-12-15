@@ -48,9 +48,9 @@ async function collect(dir){
 function progressTracker(onProgress=()=>{}){
   const finished=new Set();let total=null,page=null,step=null;
   return line=>{
-    const count=line.match(/\b(\d+)\s+(?:sheets|pages)\b/i);
+    const count=line.match(/\b(\d+)\s+(?:sheets?|pages?)\b/i);
     // Only trust explicit book-wide count messages, not incidental log numbers.
-    if(count&&/\b(?:book|loaded|loading|contains|created)\b/i.test(line)&&!/\b(?:invalid|selected|skipped|processed)\b/i.test(line)){
+    if(count&&(/\]\s*(?:[^|]*\|\s*)?\d+\s+sheets?\s+in\s/i.test(line)||/\b(?:book|loaded|loading|contains|created)\b/i.test(line))&&!/\b(?:invalid|selected|skipped|processed)\b/i.test(line)){
       const n=Number(count[1]);if(n>0&&n<=10000)total=n;
     }
     const end=line.match(/End of sheet step\s+([A-Z_]+)/i);
