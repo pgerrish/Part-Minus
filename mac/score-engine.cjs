@@ -45,20 +45,42 @@ async function collect(dir){
   }
   return out;
 }
-function progressTracker(onProgress=()=>{}){
-  const finished=new Set();let total=null,page=null,step=null;
+const stages=['LOAD','BINARY','SCALE','GRID','HEADERS','STEM_SEEDS','BEAMS','LEDGERS','HEADS','STEMS','REDUCTION','CUE_BEAMS','TEXTS','MEASURES','CHORDS','CURVES','SYMBOLS','LINKS','RHYTHMS','PAGE'];
+function progressTracker(onProgress=()=>{},initialTotal=null){
+  const finished=new Set(),steps=new Map();let total=initialTotal,page=null,step=null;
   return line=>{
-    const count=line.match(/\b(\d+)\s+(?:sheets?|pages?)\b/i);
-    // Only trust explicit book-wide count messages, not incidental log numbers.
-    if(count&&(/\]\s*(?:[^|]*\|\s*)?\d+\s+sheets?\s+in\s/i.test(line)||/\b(?:book|loaded|loading|contains|created)\b/i.test(line))&&!/\b(?:invalid|selected|skipped|processed)\b/i.test(line)){
-      const n=Number(count[1]);if(n>0&&n<=10000)total=n;
-    }
-    const end=line.match(/End of sheet step\s+([A-Z_]+)/i);
-    const sheet=line.match(/\[[^\]\r\n]*#(\d+)\]/);
+    line=line.replace(/\x1b\[[0-9;]*m/g,'').trim();
+    if(!line)return;
+    const count=line.match(/\b(\d+)\s+(?:sheets?|pages?)\s+in\b/i)||line.match(/\b(?:book|loaded|loading|contains|created)\b[^#\r\n]*?\b(\d+)\s+(?:sheets?|pages?)\b/i);
+    if(count){const n=Number(count[1]);if(n>0&&n<=10000)total=n;}
+    const sheet=line.match(/\[[^\]\r\n]*#(\d+)\]/)||line.match(/\b(?:Stub|Sheet|image|page)\s*#\s*(\d+)/i);
     if(sheet)page=Number(sheet[1]);
-    if(end){step=end[1].toUpperCase();if(step==='PAGE'&&sheet)finished.add(Number(sheet[1]));}
-    if(end||count)onProgress({page,step,completed:finished.size,total:total&&total>=finished.size?total:null});
+    const end=line.match(/End of sheet step\s+([A-Z_]+)/i)||line.match(/\b(?:completed|finished|end of)\s+(?:step\s+)?([A-Z_]+)\b/i);
+    const start=line.match(/\b(?:start(?:ing)?(?: of)?|performing|processing|running)\s+(?:sheet\s+)?(?:step\s+)?([A-Z_]+)\b/i);
+    const candidate=(end||start)?.[1]?.toUpperCase();
+    if(stages.includes(candidate)){
+      step=candidate;
+      if(page){const n=stages.indexOf(step)+(end?1:0);steps.set(page,Math.max(steps.get(page)||0,n));if(end&&step==='PAGE')finished.add(page);}
+    }
+    const done=line.match(/\bEnd of Stub\s*#?\s*(\d+)/i);
+    if(done){const n=Number(done[1]);finished.add(n);steps.set(n,stages.length);page=n;step='PAGE';}
+    if(page&&/flagged as invalid|no system found/i.test(line)){finished.add(page);steps.set(page,stages.length);}
+    let fraction=null;
+    if(total&&total>=finished.size){
+      fraction=Math.min(.99,[...steps.values()].reduce((a,v)=>a+v,0)/(total*stages.length));
+    }
+    onProgress({page,step,completed:finished.size,total,fraction,message:line.slice(-220)});
   };
+}
+async function pageCount(source,extension){
+  if(extension!=='pdf')return ['png','jpg','jpeg'].includes(extension)?1:null;
+  // PDFKit is built into macOS; obtain the page count independently of the CLI logs.
+  if(process.platform!=='darwin')return null;
+  const {execFile}=require('node:child_process');
+  const code='ObjC.import("PDFKit"); function run(argv){var d=$.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(argv[0])); return String(d.pageCount);}';
+  return new Promise(resolve=>execFile('/usr/bin/osascript',['-l','JavaScript','-e',code,source],{timeout:15000},(err,out)=>{
+    const n=Number(out?.trim());resolve(!err&&Number.isInteger(n)&&n>0?n:null);
+  }));
 }
 async function recognize(input,extension,{signal,bin,onProgress,originalName='score',exportRoot=path.join(os.homedir(),'Music','Audiveris Exports')}={}){
   extension=String(extension).toLowerCase();
@@ -71,9 +93,11 @@ async function recognize(input,extension,{signal,bin,onProgress,originalName='sc
     const safeStem=stem.replace(/^\.+/,'')||'score';
     const source=path.join(work,safeStem+'.'+extension),output=path.join(work,'out');
     await fs.mkdir(output);await fs.writeFile(source,input,{mode:0o600});
+    const total=await pageCount(source,extension);
+    onProgress?.({page:null,step:null,completed:0,total,fraction:null,message:'Starting Audiveris'});
     try{
       await run(cmd,['-batch','-transcribe','-export','-output',output,'--',source],
-        {signal,cwd:work,onLine:progressTracker(onProgress)});
+        {signal,cwd:work,onLine:progressTracker(onProgress,total)});
     }catch(e){
       if(signal?.aborted)throw new Error('Recognition canceled.');
       throw new Error('Audiveris could not transcribe the score. Check that it opens on this Mac and that the score is readable.');
@@ -91,13 +115,27 @@ async function recognize(input,extension,{signal,bin,onProgress,originalName='sc
       }
       console.log('Audiveris exports saved in '+savedFolder);
     }
-    // Prefer compressed MusicXML when both formats are produced.
-    const mxl=files.filter(f=>/\.mxl$/i.test(f)),choices=mxl.length?mxl:files;
-    if(choices.length!==1)throw new Error(choices.length?'Audiveris exported multiple movements; saved in '+savedFolder+'. Import the desired MusicXML file separately.':'Audiveris did not export MusicXML.');
-    const result=choices[0],stat=await fs.stat(result);
-    if(!stat.size||stat.size>MAX_OUTPUT)throw new Error('MusicXML export is empty or too large.');
-    const data=await fs.readFile(result),ext=path.extname(result).slice(1).toLowerCase();
-    return {data,extension:ext,savedFolder};
+    // Prefer MXL over an uncompressed copy of the same movement, not over other movements.
+    const groups=new Map();
+    for(const file of files.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))){
+      const key=path.relative(output,file).replace(/\.(mxl|musicxml|xml)$/i,'');
+      const old=groups.get(key);
+      if(!old||/\.mxl$/i.test(file))groups.set(key,file);
+    }
+    const choices=[...groups.values()];
+    if(!choices.length)throw new Error('Audiveris did not export MusicXML.');
+    const exports=[];let bytes=0;
+    for(const file of choices){
+      const stat=await fs.stat(file);
+      if(!stat.size)continue;
+      bytes+=stat.size;
+      if(bytes>MAX_OUTPUT)throw new Error('MusicXML exports exceed 64 MiB; all originals are saved in '+savedFolder);
+      const data=await fs.readFile(file),extension=path.extname(file).slice(1).toLowerCase();
+      exports.push({name:path.basename(file),extension,data});
+    }
+    if(!exports.length)throw new Error('MusicXML exports are empty.');
+    onProgress?.({page:total,step:'EXPORT',completed:total||0,total,fraction:1,message:'MusicXML exported'});
+    return {...exports[0],exports,savedFolder};
   }finally{await fs.rm(work,{recursive:true,force:true})}
 }
 async function readScore(req){
