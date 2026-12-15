@@ -54,17 +54,18 @@ function progressTracker(onProgress=()=>{},initialTotal=null){
     const count=line.match(/\b(\d+)\s+(?:sheets?|pages?)\s+in\b/i)||line.match(/\b(?:book|loaded|loading|contains|created)\b[^#\r\n]*?\b(\d+)\s+(?:sheets?|pages?)\b/i);
     if(count){const n=Number(count[1]);if(n>0&&n<=10000)total=n;}
     const sheet=line.match(/\[[^\]\r\n]*#(\d+)\]/)||line.match(/\b(?:Stub|Sheet|image|page)\s*#\s*(\d+)/i);
-    if(sheet)page=Number(sheet[1]);
+    if(sheet){page=Number(sheet[1]);if(page>0&&page<=10000)steps.set(page,Math.max(steps.get(page)||0,1));}
     const end=line.match(/End of sheet step\s+([A-Z_]+)/i)||line.match(/\b(?:completed|finished|end of)\s+(?:step\s+)?([A-Z_]+)\b/i);
     const start=line.match(/\b(?:start(?:ing)?(?: of)?|performing|processing|running)\s+(?:sheet\s+)?(?:step\s+)?([A-Z_]+)\b/i);
-    const candidate=(end||start)?.[1]?.toUpperCase();
+    const bracketStep=line.match(/\b(?:performing|processing|starting|reaching)\s*\[([A-Z_]+)\]/i);
+    const candidate=(end||start||bracketStep)?.[1]?.toUpperCase();
     if(stages.includes(candidate)){
       step=candidate;
       if(page){const n=stages.indexOf(step)+(end?1:0);steps.set(page,Math.max(steps.get(page)||0,n));if(end&&step==='PAGE')finished.add(page);}
     }
-    const done=line.match(/\bEnd of Stub\s*#?\s*(\d+)/i);
+    const done=line.match(/\b(?:End of|Completed|Finished)\s+(?:Stub|Sheet)\s*#?\s*(\d+)/i);
     if(done){const n=Number(done[1]);finished.add(n);steps.set(n,stages.length);page=n;step='PAGE';}
-    if(page&&/flagged as invalid|no system found/i.test(line)){finished.add(page);steps.set(page,stages.length);}
+    if(page&&/flagged as invalid/i.test(line)){finished.add(page);steps.set(page,stages.length);}
     let fraction=null;
     if(total&&total>=finished.size){
       fraction=Math.min(.99,[...steps.values()].reduce((a,v)=>a+v,0)/(total*stages.length));
