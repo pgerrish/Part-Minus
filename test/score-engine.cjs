@@ -29,3 +29,21 @@ test('Audiveris log reports real page count and unique completed sheets',()=>{
   assert.equal(latest.completed,2);
   assert.equal(latest.total,12);
 });
+
+test('all movements are returned in numeric order, compressed duplicates preferred',async()=>{
+  const temp=await fs.mkdtemp(path.join(os.tmpdir(),'score-multiple-'));
+  try{
+    const bin=path.join(temp,'mock-audiveris');
+    await fs.writeFile(bin,'#!/usr/bin/env node\nconst fs=require("fs"),p=require("path"),out=process.argv[6];for(const n of ["mvt10.mxl","mvt2.mxl","mvt2.musicxml","mvt1.musicxml"])fs.writeFileSync(p.join(out,n),n);\n',{mode:0o700});
+    const result=await recognize(Buffer.from('fixture'),'pdf',{bin,exportRoot:path.join(temp,'exports')});
+    assert.deepEqual(result.exports.map(e=>e.name),['mvt1.musicxml','mvt2.mxl','mvt10.mxl']);
+    assert.deepEqual((await fs.readdir(result.savedFolder)).sort(),['mvt1.musicxml','mvt10.mxl','mvt2.musicxml','mvt2.mxl']);
+  }finally{await fs.rm(temp,{recursive:true,force:true})}
+});
+test('batch progress increases within a sheet before PAGE',()=>{
+  let latest;const track=progressTracker(p=>latest=p,12);
+  track('[Quartet#1] Loaded image #1 2000x3000');const a=latest.fraction;
+  track('[Quartet#1] End of sheet step SYMBOLS');const b=latest.fraction;
+  track('[Quartet#1] End of Stub#1');const c=latest.fraction;
+  assert.ok(a>0&&b>a&&c>b);assert.equal(latest.completed,1);
+});
