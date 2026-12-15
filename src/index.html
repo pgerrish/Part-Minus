@@ -31,12 +31,13 @@
 <span class="browse" id="audioChoose">Choose MP3</span>
 </label>
 <label class="drop" id="scoreZone">
-<input type="file" id="scoreFile" accept=".mxl,.musicxml,.xml" aria-label="Choose an MXL or MusicXML score">
+<input type="file" id="scoreFile" accept=".mxl,.musicxml,.xml,.pdf,.png,.jpg,.jpeg,.tif,.tiff" aria-label="Choose a PDF, image or MusicXML score">
 <span class="file-icon score"><span data-icon="score"></span></span>
-<span class="details"><b>Score</b><span id="scoreName">Drop an MXL or MusicXML here</span></span>
+<span class="details"><b>Score</b><span id="scoreName">Drop a PDF, image or MusicXML here</span></span>
 <span class="browse" id="scoreChoose">Choose score</span>
 </label>
 </section>
+<p class="hint" id="omrNote">PDF and scanned scores: open the local Mac edition to recognize them directly with Audiveris. MusicXML works in every edition.</p>
 <div id="sampleNote" hidden>Sample quartet · A computer performance of an Andante in D with extra audio after the score.</div>
 <div id="error" hidden role="alert"><span data-icon="alert"></span><div id="errorText"></div><button class="link" id="retry">Try again</button></div>
 <section class="panel listen" id="listen" hidden>
@@ -109,7 +110,7 @@
 <dialog id="help"><div class="dialogBody">
 <button id="close" aria-label="Close" class="link"><span data-icon="close"></span></button>
 <h2>How it works</h2>
-<h3>Match the music</h3><p>Choose an MP3 and a full MXL or MusicXML score with a separate part for each player. The app follows pitches and tempo, checks written repeats, and keeps the passage shared by the files. Check the displayed range before exporting.</p>
+<h3>Match the music</h3><p>Choose an MP3 and a full MusicXML score with a separate part for each player. In the local Mac edition you can also choose a PDF or scan: Audiveris recognizes it without opening a separate window. Review the exported MusicXML if recognition is inaccurate. The app follows pitches and tempo, checks written repeats, and keeps the passage shared by the files. Check the displayed range before exporting.</p>
 <h3>Automatic tuning</h3><p>Part Minus measures tuning before matching, then checks it against the notes and overtones in the shared passage. Open Automatic tuning to see the estimated A4 and how it changes. Each pass uses the same estimates from the original recording. Where notes overlap, the filter can fall back to the surrounding phrase. The players keep their original pitch and tempo.</p>
 <h3>Choose your part</h3><p>Select the player to reduce. The score guides a filter on the actual recording. The filter follows changing pitches, overtones and stereo positions. It never replaces the players with synthesized music.</p>
 <h3>Listen before exporting</h3><p>Click the waveform to choose a starting point. Preview a 20-second section and switch between the original, the practice track and the removed sound. If too much of the other players comes out, lower the reduction or try one pass. A third pass also reduces bow noise when the other players rest. Passes four and five revisit lingering harmonics at two time scales, with extra protection around notes from other players. Stronger filtering can thin the ensemble.</p>

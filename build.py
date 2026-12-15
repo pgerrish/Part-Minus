@@ -32,7 +32,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 # The portable web release has no runtime of its own. A separate personal
 # Mac package adds a loopback-only local process for optional plan sign-in.
 with ZipFile(base/'docs/Part-Minus-Mac.zip','w',compression=ZIP_DEFLATED) as z:
- for src in ['docs/Part-Minus.html','mac/start.cjs','mac/session.cjs','mac/README.txt','mac/Start-Part-Minus.command']:
+ for src in ['docs/Part-Minus.html','mac/start.cjs','mac/session.cjs','mac/score-engine.cjs','mac/README.txt','mac/Start-Part-Minus.command']:
   e=ZipInfo('Part-Minus/'+Path(src).name,(2026,12,13,0,0,0))
   e.create_system=3
   e.external_attr=(0o100755 if src.endswith('.command') else 0o100644)<<16
